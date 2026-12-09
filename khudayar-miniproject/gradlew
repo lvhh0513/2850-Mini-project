@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+wrapper=gradle/wrapper/gradle-wrapper.jar
+if [ ! -f "$wrapper" ]; then
+    curl -fL https://raw.githubusercontent.com/gradle/gradle/v8.14.3/gradle/wrapper/gradle-wrapper.jar -o "$wrapper.tmp"
+    mv "$wrapper.tmp" "$wrapper"
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+    exec "$JAVA_HOME/bin/java" -classpath "$wrapper" org.gradle.wrapper.GradleWrapperMain "$@"
+fi
+exec java -classpath "$wrapper" org.gradle.wrapper.GradleWrapperMain "$@"
